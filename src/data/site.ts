@@ -11,7 +11,7 @@ export const profile = {
 export const socials = {
   github: 'https://github.com/yumestk',
   x: 'https://x.com/yumestk',
-  email: '2231754412@qq.com',
+  email: 'soralethia@gmail.com',
   steam: 'https://steamcommunity.com/profiles/76561199706041351',
 }
 
