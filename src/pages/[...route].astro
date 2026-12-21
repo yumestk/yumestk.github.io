@@ -1,0 +1,8 @@
+---
+import { pagesFor } from '../site/render.js'
+import { articles } from '../site/articles'
+export async function getStaticPaths() {
+  return pagesFor(await articles())
+}
+---
+<Fragment set:html={Astro.props.html} />

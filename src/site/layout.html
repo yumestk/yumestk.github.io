@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<link rel="canonical" href="https://yumestk.github.io{{path}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://yumestk.github.io{{image}}">
+<meta name="description" content="{{description}}">
+<link rel="icon" href="/images/kirari.jpg">
+<script>
+try { if(localStorage.getItem('kirari-mono')==='light') document.documentElement.dataset.theme='light' }catch{}
+</script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/dock.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="page">
+<header>
+  {{crumb}}
+  <div class="tools"><span id="clock" title="Asia/Shanghai"></span><i></i><button id="theme"></button></div>
+</header>
+{{main}}
+<footer><span>© 2026 yumestk</span><a href="/">{{foot}}</a></footer>
+</div>
+<div class="fade"></div>
+<nav id="dock" aria-label="Main navigation">
+  <button id="find" aria-haspopup="dialog"><span data-icon="search"></span><span>Search</span></button>
+
+</nav>
+<dialog id="palette" aria-label="Search and commands">
+  <div id="results" role="listbox" aria-label="Results"></div>
+  <form id="query"><span data-icon="search"></span><input aria-label="Search" role="combobox" aria-expanded="true" aria-controls="results" id="q" autocomplete="off" placeholder="Search or run a command…" autofocus><button type="button" id="dismiss" aria-label="Close search"><kbd>esc</kbd></button></form>
+</dialog>
+<div role="status" id="toast"></div>
+</body>
+</html>

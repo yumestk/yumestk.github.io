@@ -23,7 +23,15 @@ export default defineConfig({
   trailingSlash: 'always',
   // Keep bookmarks from the previous Hexo site's navigation and archives working.
   redirects: {
-    '/projects/': '/work/',
+    '/work/': '/projects/',
+    '/about/': '/',
+    '/blog/': '/writing/',
+    '/blog/galgame-remote-streaming/': '/writing/galgame-remote-streaming/',
+    '/blog/open-source-first-step/': '/writing/open-source-first-step/',
+    '/blog/software-architecture-notes-1/': '/writing/software-architecture-notes-1/',
+    '/blog/software-architecture-notes-2/': '/writing/software-architecture-notes-2/',
+    '/blog/weekly-001/': '/writing/weekly-001/',
+    '/blog/weekly-002/': '/writing/weekly-002/',
     '/search/': '/writing/',
     '/blog/2026/10/': '/writing/',
     '/blog/2026/11/': '/writing/',
