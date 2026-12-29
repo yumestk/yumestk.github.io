@@ -30,3 +30,5 @@ const read=p=>'/writing/'+p.slug+'/'
 const plain=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()
 const topic=p=>p.weekly?'Weekly':p.slug.startsWith('software')?'Architecture':p.slug.startsWith('open-source')?'Open source':'Networking'
 export {icon,pad,nav,summaries,titles,postTitle,pathFor,read,plain,topic}
+
+export const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
