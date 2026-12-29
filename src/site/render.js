@@ -1,4 +1,5 @@
-import {projects,prs,shelf} from './portfolio.js'
+import {sidePreview,sideCollection} from './side-b.js'
+import {projects,prs} from './portfolio.js'
 import template from './layout.html?raw'
 import intro from './home.html?raw'
 import sizes from './sizes.json'
@@ -27,7 +28,7 @@ const projectRows = projects.map(p=>expansion(p.id,p.name,summaries[p.id][0],mar
 const contributionRows = prs.map(p=>expansion('pr-'+p.number,p.repo,titles[p.number],icon('git-merge'),'#'+p.number,
   `<p lang="zh-CN">${p.detail}</p><div class="stack">Merged on ${p.date}</div>${external(p.url,'View pull request')}`))
 const postRows = posts.map(p=>`<a href="${read(p)}" class="post"><span lang="zh-CN">${p.weekly?`<small>Weekly ${pad(p.weekly)}</small>`:''}${p.title}</span><small>${p.date.slice(5)}</small>${icon('arrow-up-right')}</a>`)
-const collection = shelf.map((p,i)=>`<button id="item-${i}" aria-pressed="false"><img src="${p.cover}" loading="lazy" alt="${p.title}"></button>`)
+const galgamePost = posts.find(p=>p.slug==='galgame-remote-streaming')
 
 function page(index,main,post){
   const [id,name]=nav[index]
@@ -36,7 +37,16 @@ function page(index,main,post){
   const crumb=`<nav class="crumb" aria-label="Breadcrumb"><a href="/" aria-label="Home">${icon('terminal')}~</a><span>/</span><a href="${pathFor(id)}">${id}</a>${post?`<span>/</span><b lang="zh-CN">${postTitle(post)}</b>`:''}</nav>`
   const description=post?.description || (index?plain(main.match(/<div class="mast">.*?<p>(.*?)<\/p>/s)[1]):'Software developer, computer science undergrad and full-stack engineering intern in Shanghai.')
   const foot=index?'Back home '+icon('arrow-left'):'Back to top '+icon('arrow-up')
-  const fields={main,title,path,image:post?.cover||"/images/kirari.jpg",crumb,foot,description:description.replaceAll('"','&quot;')}
+  // Discover page modules in the HTML so the browser can fetch them in parallel.
+  const scripts = {
+    home: ['interactions/desk','interactions/reading'],
+    projects: ['interactions/projects'],
+    writing: ['interactions/reading'],
+    'side-b': ['side-b','interactions/reading']
+  }
+  const extras = (id==='home'||id==='side-b'?'<link rel="stylesheet" href="/side-b.css">':'')+
+    (scripts[id]||[]).map(file=>`<script type="module" src="/${file}.js"></script>`).join('')
+  const fields={extras,main,title,path,image:post?.cover||"/images/kirari.jpg",crumb,foot,description:description.replaceAll('"','&quot;')}
   const html=template.replace(/{{(\w+)}}/g,(_,key)=>fields[key])
     .replace(/<span data-icon="([\w-]+)"><\/span>/g,(_,key)=>icon(key))
     .replace('<body>',`<body data-section="${id}">`)
@@ -53,10 +63,10 @@ function preview(index,rows,limit,label){
   return `<section id="${id}">
     <div class="heading"><h2><a href="${pathFor(id)}">${name}</a></h2><small data-count="/ ${pad(rows.length)}">/ ${pad(rows.length)}${index===2?' merged':''}</small>
     <a class="out" href="${pathFor(id)}">${label} ${icon('arrow-right')}</a></div>
-    ${index===4?`<div id="covers">${rows.join('')}</div><div id="caption" aria-live="polite"></div>`:`<div class="rows">${rows.slice(0,limit).join('')}</div>`}
+    <div class="rows">${rows.slice(0,limit).join('')}</div>
   </section>`
 }
-page(0,intro+preview(1,projectRows,3,'All projects')+preview(2,contributionRows,3,'All contributions')+preview(3,postRows,4,'All writing')+preview(4,collection,5,'Explore')+'</main>')
+page(0,intro+preview(1,projectRows,3,'All projects')+preview(2,contributionRows,3,'All contributions')+preview(3,postRows,4,'All writing')+sidePreview(galgamePost)+'</main>')
 
 // Each page uses the same masthead, with a small pixel illustration for its subject.
 const stamps=[
@@ -142,16 +152,9 @@ posts.forEach((p,i)=>{
     <nav class="siblings" aria-label="More posts">${neighbor(posts[i+1],'← Older')}${neighbor(posts[i-1],'Newer →')}</nav></main>`,p)
 })
 
-const novels=shelf.filter(x=>x.kind==='Visual Novel')
-const album=shelf.find(x=>x.kind==='Music')
-const cover=(p,i)=>`<button class="box zoom" id="item-${i}" aria-label="Enlarge ${p.title}"><img src="${p.cover}" alt="${p.title}"><b>${p.title}</b><small>${p.rating} / 10</small></button>`
-page(4,`<main class="inner">${head(4,'Visual novels on my shelf and records I keep coming back to. '+external('https://steamcommunity.com/profiles/76561199706041351','Steam'))}
-  ${label('Visual novels',novels.length)}<div class="shelf">${novels.map(cover).join('')}</div>
-  ${label('Records',1)}<div class="album" id="item-${shelf.indexOf(album)}">
-    <button class="sleeve zoom" aria-label="Enlarge album cover"><img src="${album.cover}" alt="${album.title}"></button>
-    <div><h3 lang="ja">${album.title}</h3><p>${album.artist}</p><small>${album.year}</small></div>
-  </div>
-  ${label('From the blog',1)}${archiveRow(posts.find(p=>p.slug==='galgame-remote-streaming'))}</main>`)
+const related=galgamePost?label('From the blog',1)+archiveRow(galgamePost):''
+page(4,`<main class="inner">${head(4,'Games, stories and records I keep coming back to, plus a few things on my radar. '+external('https://steamcommunity.com/profiles/76561199706041351','Steam'))}
+  ${sideCollection(related)}</main>`)
 
 return pages
 }

@@ -32,3 +32,11 @@ const topic=p=>p.weekly?'Weekly':p.slug.startsWith('software')?'Architecture':p.
 export {icon,pad,nav,summaries,titles,postTitle,pathFor,read,plain,topic}
 
 export const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+export function shelfUrl(section,work){
+  const params=new URLSearchParams({shelf:section==='playing'?'games':section})
+  if(work){
+    if(work.group==='games')params.set('type',work.filter)
+    params.set('work',work.id)
+  }
+  return '/side-b/?'+params
+}

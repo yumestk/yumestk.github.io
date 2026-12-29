@@ -150,38 +150,3 @@ export const prs = [
     "date": "2026-11-01"
   }
 ]
-
-export const shelf = [
-  {
-    "title": "WHITE ALBUM 2",
-    "kind": "Visual Novel",
-    "rating": 9.9,
-    "cover": "/images/collection/white-album-2.jpg"
-  },
-  {
-    "title": "Ever17",
-    "kind": "Visual Novel",
-    "rating": 9.7,
-    "cover": "/images/collection/ever17.jpg"
-  },
-  {
-    "title": "素晴らしき日々",
-    "kind": "Visual Novel",
-    "rating": 9.3,
-    "cover": "/images/collection/subahibi.jpg"
-  },
-  {
-    "title": "Remember11",
-    "kind": "Visual Novel",
-    "rating": 9.1,
-    "cover": "/images/collection/remember11.jpg"
-  },
-  {
-    "title": "無罪モラトリアム",
-    "kind": "Music",
-    "artist": "椎名林檎 (Sheena Ringo)",
-    "year": 1999,
-    "rating": null,
-    "cover": "/images/collection/muzai-moratorium.jpg"
-  }
-]

@@ -1,4 +1,4 @@
-import { posts, postTitle, read, topic, dimensions, escapeText as esc } from '/site-data.js'
+import { posts, postTitle, read, topic, dimensions, escapeText as esc } from '/site-data.js?v=2'
 const $ = (s, root = document) => root.querySelector(s)
 const all = (s, root = document) => [...root.querySelectorAll(s)]
 const make = (tag, name, text) => {

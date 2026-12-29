@@ -1,5 +1,5 @@
 // Invisible details. Reuse the site's data, forms, navigation and native activation.
-import { projects, prs } from '/site-data.js'
+import { projects, prs, shelf } from '/site-data.js?v=2'
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -149,12 +149,7 @@ function string(link) {
 // Metadata always comes from this build, with no third-party prefetch.
 function bio() {
   const latest = [...prs].sort((a,b) => b.date.localeCompare(a.date))
-  // A small, hand-picked set. The full Side B collection can change independently.
-  const novels = [
-    {id:'chaos-head-noah', title:'CHAOS;HEAD NOAH', playing:true},
-    {id:'clannad', title:'CLANNAD'},
-    {id:'muv-luv-alternative', title:'Muv-Luv Alternative'}
-  ]
+  const novels = shelf.filter(item => item.filter === 'vn').slice(0,3)
   // Limit each target to three broad zones, even on very short words.
   const entries = {
     'github.com': latest.slice(0,3).map(p => ({
@@ -164,7 +159,7 @@ function bio() {
       label: p.stack.join(' · '), title:p.name, note:p.summary, mark:$('#'+p.id+' .mark')
     })),
     '/side-b/': novels.map(v => ({
-      label: v.playing ? 'Playing' : 'On the shelf', title:v.title,
+      label: v.group === 'playing' ? 'Playing' : 'On the shelf', title:v.title,
       note:'Side B · Visual novels', image:'/images/collection/'+v.id+'.jpg'
     }))
   }
@@ -321,9 +316,3 @@ function social(strip) {
 }
 
 if ($('.social')) social($('.social'))
-
-
-// Load the larger features only on pages with their entry points.
-if ($('#home')) import('./desk.js')
-if ($('main .project')) import('./projects.js')
-if ($('#reader, a.post, .archive a.entry')) import('./reading.js')

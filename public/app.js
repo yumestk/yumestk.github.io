@@ -1,15 +1,8 @@
-import {projects, prs, posts, shelf} from './site-data.js'
+import {projects, prs, posts, shelf, sections, shelfUrl, escapeText} from './site-data.js?v=2'
 
 const $ = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
-import {icon,nav,pad,postTitle,summaries,titles,plain,pathFor,read,topic} from './site-data.js'
-function selectCover(i) {
-  const p=shelf[i]
-  all('#covers button').forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
-  $('#caption').innerHTML=`<b>${p.title}</b><span>${p.artist||p.kind}</span><small>${p.rating?p.rating+' / 10':p.year}</small>`
-}
-if($("#covers"))selectCover(0)
-all('#covers button').forEach((el,i)=>el.onclick=()=>selectCover(i))
+import {icon,nav,pad,postTitle,summaries,titles,plain,pathFor,read,topic} from './site-data.js?v=2'
 const desk=$('#desk')
 if(desk)desk.onclick=()=>{
   const awake=desk.getAttribute('aria-pressed')!=='true'
@@ -60,7 +53,8 @@ const entries=[
   ...projects.map(p=>item('Projects',p.name,'layers-2','/projects/#'+p.id,[p.summary,p.detail,...p.stack,...summaries[p.id]].join(' '))),
   ...posts.map(p=>item('Writing',postTitle(p),'book-open',read(p),topic(p)+' '+p.date+' '+p.description+' '+plain(p.html))),
   ...prs.map(p=>item('Open source',p.repo+' #'+p.number+' · '+titles[p.number],'git-merge','/open-source/#pr-'+p.number,p.title+' '+p.detail+' '+p.area)),
-  ...shelf.map((p,i)=>item('Side B',p.title,'disc-3','/side-b/#item-'+i,p.kind+' '+(p.artist||'')))
+  ...sections.map(s=>item('Side B',s.name,s.icon,shelfUrl(s.id),s.tags+' '+Object.values(s.filters).join(' '))),
+  ...shelf.map(p=>item('Side B',p.title,'disc-3',shelfUrl(p.group,p),p.terms))
 ]
 let matches=[],selected=0
 function choose(i,scroll=true){
@@ -87,7 +81,7 @@ function filter(opening=false){
   results.innerHTML=matches.map(({label,symbol,group:g},i)=>{
     const heading=g===group?'':`<div class="group">${g}</div>`
     group=g
-    return heading+`<div role="option" data-i="${i}" id="opt-${i}">${icon(symbol)}<span>${label}</span>${icon('corner-down-left')}</div>`
+    return heading+`<div role="option" data-i="${i}" id="opt-${i}">${icon(symbol)}<span>${escapeText(label)}</span>${icon('corner-down-left')}</div>`
   }).join('')||'<p>No matches. Try “Go”, “周记” or “Getty”.</p>'
   field.removeAttribute('aria-activedescendant')
   results.scrollTop=0
@@ -134,7 +128,7 @@ results.onclick=e=>{
   if(opt) run(Number(opt.dataset.i))
 }
 addEventListener('keydown',e=>{
-  if(e.isComposing || $('#lightbox[open]'))return
+  if(e.isComposing || $('#lightbox[open],#work-dialog[open]'))return
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
     e.preventDefault()
     dlg.open?dock.toggle():openPalette()
