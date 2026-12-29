@@ -1,4 +1,4 @@
-import {sections, shelf, pad, icon} from './site-data.js?v=2'
+import {sections, shelf, pad, icon} from './site-data.js?v=3'
 
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
@@ -117,6 +117,12 @@ function show(work){
   art.onclick=()=>{
     const zoom=art.getAttribute('aria-pressed')!=='true'
     art.setAttribute('aria-pressed',zoom)
+    const img=art.querySelector('img')
+    if(zoom && art.dataset.full && img.getAttribute('src')!==art.dataset.full){
+      const full=new Image()
+      full.src=art.dataset.full
+      full.decode().then(()=>{if(art.isConnected)img.src=full.src}).catch(()=>{})
+    }
     art.setAttribute('aria-label',zoom?'Shrink cover':'Enlarge cover')
     body.scrollTop=0
   }

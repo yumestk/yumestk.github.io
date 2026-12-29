@@ -2,7 +2,8 @@ import {sidePreview,sideCollection} from './side-b.js'
 import {projects,prs} from './portfolio.js'
 import template from './layout.html?raw'
 import intro from './home.html?raw'
-import sizes from './sizes.json'
+import loadCovers from './load-covers.js?raw'
+import {responsiveImages} from './images.js'
 import {icon,pad,nav,summaries,titles,postTitle,pathFor,read,plain,topic} from './shared.js'
 const marks = {
   shionari:'M1 14h3v-2h2v-2h2V7h2V5h3V4h4v1h2v2h1v2h-2V8h-3v2h-2v3h2v2h3v-2h2v3h-2v1h-5v-1h-2v-2H8v2H6v1H1v-1h3v-1H1zM2 7h2v2H2zM6 4h1v1H6zM8 2h1v1H8z',
@@ -18,7 +19,7 @@ const expansion = (id,name,summary,logo,info,body) => `
   <summary>${logo}<span class="description"><b>${name}</b><span>${summary}</span></span><small>${info}</small>${icon('plus')}</summary>
   <div class="detail">${body}</div>
 </details>`
-export function pagesFor(posts){
+export function pagesFor(posts,images){
 const pages=[]
 prs.sort((a,b)=>b.date.localeCompare(a.date))
 const projectRows = projects.map(p=>expansion(p.id,p.name,summaries[p.id][0],mark(p.id),summaries[p.id][1],
@@ -44,18 +45,16 @@ function page(index,main,post){
     writing: ['interactions/reading'],
     'side-b': ['side-b','interactions/reading']
   }
-  const extras = (id==='home'||id==='side-b'?'<link rel="stylesheet" href="/side-b.css">':'')+
-    (scripts[id]||[]).map(file=>`<script type="module" src="/${file}.js"></script>`).join('')
+  const extras = (id==='home'||id==='side-b'?'<link rel="stylesheet" href="/side-b.css?v=3">':'')+
+    (scripts[id]||[]).map(file=>`<script type="module" src="/${file}.js?v=3"></script>`).join('')
+  // Let the viewport promote covers even while the larger search index loads.
+  if (id==='home'||id==='side-b') main+=`<script>${loadCovers}</script>`
   const fields={extras,main,title,path,image:post?.cover||"/images/kirari.jpg",crumb,foot,description:description.replaceAll('"','&quot;')}
   const html=template.replace(/{{(\w+)}}/g,(_,key)=>fields[key])
     .replace(/<span data-icon="([\w-]+)"><\/span>/g,(_,key)=>icon(key))
     .replace('<body>',`<body data-section="${id}">`)
     .replace('<button id="theme">','<button aria-label="Switch theme" id="theme">')
-  const result=html.replace(/<img [^>]*src="(\/images\/[^"]+)"[^>]*>/g,(tag,src)=>{
-    if(!sizes[src] || src.includes('/collection/'))return tag
-    const [w,h]=sizes[src]
-    return tag.replace('<img ',`<img style="aspect-ratio:${w}/${h}" `)
-  })
+  const result=responsiveImages(html)
   pages.push({params:{route:path.slice(1,-1)||undefined},props:{html:result}})
 }
 function preview(index,rows,limit,label){
@@ -66,7 +65,9 @@ function preview(index,rows,limit,label){
     <div class="rows">${rows.slice(0,limit).join('')}</div>
   </section>`
 }
-page(0,intro+preview(1,projectRows,3,'All projects')+preview(2,contributionRows,3,'All contributions')+preview(3,postRows,4,'All writing')+sidePreview(galgamePost)+'</main>')
+const home=intro.replace('/images/kirari.jpg',images.avatar)
+  .replace('href="/side-b/"',`href="/side-b/" data-covers="${images.covers.join(' ')}"`)
+page(0,home+preview(1,projectRows,3,'All projects')+preview(2,contributionRows,3,'All contributions')+preview(3,postRows,4,'All writing')+sidePreview(galgamePost,images.grid)+'</main>')
 
 // Each page uses the same masthead, with a small pixel illustration for its subject.
 const stamps=[
@@ -154,7 +155,7 @@ posts.forEach((p,i)=>{
 
 const related=galgamePost?label('From the blog',1)+archiveRow(galgamePost):''
 page(4,`<main class="inner">${head(4,'Games, stories and records I keep coming back to, plus a few things on my radar. '+external('https://steamcommunity.com/profiles/76561199706041351','Steam'))}
-  ${sideCollection(related)}</main>`)
+  ${sideCollection(related,images.grid)}</main>`)
 
 return pages
 }

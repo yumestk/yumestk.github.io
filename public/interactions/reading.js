@@ -1,4 +1,4 @@
-import { posts, postTitle, read, topic, dimensions, escapeText as esc } from '/site-data.js?v=2'
+import { posts, postTitle, read, topic, dimensions, escapeText as esc } from '/site-data.js?v=3'
 const $ = (s, root = document) => root.querySelector(s)
 const all = (s, root = document) => [...root.querySelectorAll(s)]
 const make = (tag, name, text) => {
@@ -245,7 +245,7 @@ function show(next,returning=false){
     all('[id]',text).forEach(el=>el.removeAttribute('id'))
     all('img',text).forEach(el=>{
       el.loading='lazy'
-      const url=el.getAttribute('src')
+      const url=el.dataset.full||el.getAttribute('src')
       const size=dimensions[url]
       if(size){el.width=size[0];el.height=size[1];el.style.aspectRatio=size.join('/')}
     })

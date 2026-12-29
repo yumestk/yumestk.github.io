@@ -1,5 +1,5 @@
 // Invisible details. Reuse the site's data, forms, navigation and native activation.
-import { projects, prs, shelf } from '/site-data.js?v=2'
+import { projects, prs, shelf } from '/site-data.js?v=3'
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -149,6 +149,7 @@ function string(link) {
 // Metadata always comes from this build, with no third-party prefetch.
 function bio() {
   const latest = [...prs].sort((a,b) => b.date.localeCompare(a.date))
+  const covers = $('.bio a[href="/side-b/"]')?.dataset.covers?.split(' ')
   const novels = shelf.filter(item => item.filter === 'vn').slice(0,3)
   // Limit each target to three broad zones, even on very short words.
   const entries = {
@@ -158,9 +159,9 @@ function bio() {
     '/projects/': projects.slice(0,3).map(p => ({
       label: p.stack.join(' · '), title:p.name, note:p.summary, mark:$('#'+p.id+' .mark')
     })),
-    '/side-b/': novels.map(v => ({
+    '/side-b/': novels.map((v,i) => ({
       label: v.group === 'playing' ? 'Playing' : 'On the shelf', title:v.title,
-      note:'Side B · Visual novels', image:'/images/collection/'+v.id+'.jpg'
+      note:'Side B · Visual novels', image:covers?.[i] || '/images/collection/'+v.id+'.jpg'
     }))
   }
   const preview = el('div', 'a-preview', document.body)

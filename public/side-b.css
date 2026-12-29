@@ -14,21 +14,21 @@
 .feature:hover .sleeve{transform:rotate(0)}
 .fan{position:absolute;display:flex;justify-content:center;top:30%;inset-inline:0}
 .fan img{width:34%;aspect-ratio:3/4;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px #0001,0 3px 16px #0005;transform-origin:bottom;transition:transform .35s}
-.fan img+img{margin-left:-17%}
-.fan img:first-child{transform:translateY(15%) rotate(-14deg)}
-.fan img:last-child{transform:translateY(15%) rotate(14deg)}
-.fan img:nth-child(2){z-index:1}
-.feature:hover .fan img:first-child{transform:translate(-6%,12%) rotate(-17deg)}
-.feature:hover .fan img:nth-child(2){transform:translateY(-5%)}
-.feature:hover .fan img:last-child{transform:translate(6%,12%) rotate(17deg)}
+.fan picture+picture img{margin-left:-17%}
+.fan picture:first-child img{transform:translateY(15%) rotate(-14deg)}
+.fan picture:last-child img{transform:translateY(15%) rotate(14deg)}
+.fan picture:nth-child(2) img{z-index:1}
+.feature:hover .fan picture:first-child img{transform:translate(-6%,12%) rotate(-17deg)}
+.feature:hover .fan picture:nth-child(2) img{transform:translateY(-5%)}
+.feature:hover .fan picture:last-child img{transform:translate(6%,12%) rotate(17deg)}
 .feature-row{grid-column:1/-1}
 .feature-row img{width:66px;aspect-ratio:1.3;object-fit:cover;border-radius:6px}
 .feature-row span{flex:1}
 .playing-row .mini-covers{display:flex;flex:none;padding:0 6px}
 .mini-covers img{width:39px;aspect-ratio:2/3;border-radius:4px;box-shadow:0 2px 5px #0004;transform:rotate(-7deg);transition:transform .25s}
-.mini-covers img+img{margin-left:-11px;transform:rotate(7deg)}
+.mini-covers picture+picture img{margin-left:-11px;transform:rotate(7deg)}
 .playing-row:hover .mini-covers img{transform:rotate(-11deg) translateX(-2px)}
-.playing-row:hover .mini-covers img+img{transform:rotate(11deg) translateX(2px)}
+.playing-row:hover .mini-covers picture+picture img{transform:rotate(11deg) translateX(2px)}
 .feature-row b{display:block;margin-top:3px;line-height:1.5}
 
 /* Collection index and subtypes */
@@ -48,10 +48,11 @@
 #collection .empty button{margin-top:8px;font-size:13px}
 .work-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px}
 .work{text-align:left;align-self:start;overflow-wrap:anywhere}
-.work>img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 4px 14px #0002;transition:transform .25s}
+picture[data-cover]{display:contents}
+.work>img,.work>picture>img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 4px 14px #0002;transition:transform .25s}
 .work b{display:block;margin:12px 0 2px;font-size:14px;letter-spacing:-.2px;line-height:1.45}
 .work small{display:block}
-.work:is(:hover,:focus-visible)>img{transform:translateY(-4px)}
+.work:is(:hover,:focus-visible)>img,.work:is(:hover,:focus-visible)>picture>img{transform:translateY(-4px)}
 .record-cover:only-child{grid-column:1/-1;display:flex;align-items:center;gap:28px}
 .record-cover:only-child .sleeve{width:min(150px,32%);margin-right:min(48px,10%)}
 .record-cover:only-child b{margin:0 0 6px;font-size:17px}
@@ -127,7 +128,7 @@
   .features a{font-size:13px;border-radius:12px}
   .feature .sleeve{width:55%;margin-top:3%}
   .fan img{width:42%}
-  .fan img+img{margin-left:-24%}
+  .fan picture+picture img{margin-left:-24%}
   .fan{top:35%}
   .feature-row>img{width:48px;aspect-ratio:1}
   #work-dialog{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:none}

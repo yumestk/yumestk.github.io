@@ -1,8 +1,8 @@
-import {projects, prs, posts, shelf, sections, shelfUrl, escapeText} from './site-data.js?v=2'
+import {projects, prs, posts, shelf, sections, shelfUrl, escapeText} from './site-data.js?v=3'
 
 const $ = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
-import {icon,nav,pad,postTitle,summaries,titles,plain,pathFor,read,topic} from './site-data.js?v=2'
+import {icon,nav,pad,postTitle,summaries,titles,plain,pathFor,read,topic} from './site-data.js?v=3'
 const desk=$('#desk')
 if(desk)desk.onclick=()=>{
   const awake=desk.getAttribute('aria-pressed')!=='true'
@@ -277,6 +277,14 @@ if(zoomTargets.length){
       preview.alt=img.alt
       modal.prepend(preview)
       modal.showModal()
+      // Keep the decoded preview visible until the original is ready.
+      if(img.dataset.full){
+        const full=new Image()
+        full.src=img.dataset.full
+        full.decode().then(()=>{
+          if(preview.isConnected && modal.open)preview.src=full.src
+        }).catch(()=>{})
+      }
     }
   }
 }

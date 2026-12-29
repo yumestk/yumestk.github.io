@@ -1,8 +1,10 @@
 ---
+import { imagePreviews } from '../site/images.js'
 import { pagesFor } from '../site/render.js'
 import { articles } from '../site/articles'
 export async function getStaticPaths() {
-  return pagesFor(await articles())
+  const [posts, images] = await Promise.all([articles(), imagePreviews()])
+  return pagesFor(posts, images)
 }
 ---
 <Fragment set:html={Astro.props.html} />

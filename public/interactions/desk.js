@@ -1,4 +1,4 @@
-import { posts, read, plain } from '/site-data.js?v=2'
+import { posts, read, plain } from '/site-data.js?v=3'
 const presets=[
   [4,'galgame-remote-streaming','本来只是想在图书馆摸鱼推个 Galgame'],
   [20,'weekly-002','我的第一反应是：我也是别人吗？'],
