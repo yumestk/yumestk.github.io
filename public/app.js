@@ -23,10 +23,86 @@ function setTheme(value) {
   btn.title='Switch to '+(dark()?'light':'dark')+' mode'
   btn.setAttribute('aria-label',btn.title)
 }
-function toggle(){
-  setTheme(dark()?'light':'dark')
-  try{localStorage.setItem('kirari-mono',root.dataset.theme)}catch{}
+// A single mask reveals the new page. Even-odd holes leave thin streaks of
+// the old theme behind the crest, while detached drops lead it.
+function tideFrames(){
+  const button=$('#theme').getBoundingClientRect()
+  const w=innerWidth,h=innerHeight
+  const x=button.left+button.width/2,y=Math.max(0,button.top+button.height/2)
+  const round=n=>Math.round(n*10)/10
+  const tau=2*Math.PI
+  // Keep path commands identical so the browser interpolates between samples.
+  return Array.from({length:21},(_,index)=>{
+    const u=index/20, eased=u*u*(3-2*u), energy=Math.sin(Math.PI*u)
+    const rx=(Math.max(x,w-x)+14)*1.38*(.14*u+.86*eased)*u**.48
+    const ry=(h+12)*1.5*(1-(1-u)**3)
+    const amplitude=Math.min(Math.min(w,h)*.064*energy,rx*.53)
+    const tail=Math.max(0,(u-.61)/.39)
+    function point(t,shift=0){
+      const wave=amplitude*(Math.sin(10*t-u*8)+.42*Math.sin(18*t+u*7)+.18*Math.cos(29*t+u*9))+shift
+      return round(x+(rx+wave)*Math.cos(t))+' '+round(y+(ry+wave)*Math.sin(t))
+    }
+    let path='M'+point(0)
+    for(let i=1;i<360;i++)path+='L'+point(tau*i/360)
+    path+='Z'
+    for(let i=0;i<22;i++){
+      const angle=(tau*i+.1-9*u)/22
+      for(let j=0;j<=12;j++){
+        const t=angle+Math.min(j,12-j)*.022
+        const offset=(9+5*Math.cos(9*t))*energy+55*Math.min(1,tail*1.17)*Math.sin(Math.PI*tail)
+        path+=(j?'L':'M')+point(t,-offset+(j<6 ? 1 : -1)*energy)
+      }
+      path+='Z'
+    }
+    for(let i=0;i<19;i++){
+      const t=1.48+i*.099+u*.22+.042*Math.sin(i*33)
+      const r=round((1.2+2.3*Math.sin(i*21)**2)*energy)
+      path+='M'+point(t,(13+20*Math.sin(i*7)**2)*energy)
+        +'m-'+r+' 0a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 -'+2*r+' 0Z'
+    }
+    return {clipPath:'path(evenodd,"'+path+'")'}
+  })
 }
+const reduceTide=matchMedia('(prefers-reduced-motion: reduce)')
+let tide
+function finishTide(){
+  if(!tide)return
+  tide.transition.skipTransition()
+  setTheme(tide.target)
+  tide=null
+  delete root.dataset.tide
+}
+function toggle(){
+  const target=(tide?.target||root.dataset.theme)==='dark'?'light':'dark'
+  try{localStorage.setItem('kirari-mono',target)}catch{}
+  if(tide){
+    finishTide()
+    return setTheme(target)
+  }
+  if(reduceTide.matches || !document.startViewTransition ||
+    !window.KeyframeEffect || !('pseudoElement' in KeyframeEffect.prototype) ||
+    !CSS.supports('clip-path','path(evenodd,"M0 0L1 1Z")'))return setTheme(target)
+  root.dataset.tide=''
+  const transition=document.startViewTransition(()=>{
+    if(tide?.transition===transition)setTheme(target)
+  })
+  tide={transition,target}
+  transition.ready.then(()=>{
+    if(tide?.transition!==transition)return
+    root.animate(tideFrames(),{
+      duration:520,pseudoElement:'::view-transition-new(root)'
+    })
+  }).catch(()=>{if(tide?.transition===transition)finishTide()})
+  transition.finished.finally(()=>{
+    if(tide?.transition!==transition)return
+    tide=null
+    delete root.dataset.tide
+  })
+}
+reduceTide.addEventListener('change',finishTide)
+addEventListener('resize',finishTide)
+addEventListener('scroll',finishTide,{passive:true})
+addEventListener('pagehide',finishTide)
 setTheme(root.dataset.theme)
 $('#theme').onclick=toggle
 let timer

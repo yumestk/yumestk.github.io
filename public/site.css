@@ -40,6 +40,11 @@ i{display:block;height:16px;width:1px;background:var(--edge);flex:none}
 #theme{display:grid;place-items:center;height:36px;width:36px;border-radius:50%;margin:0 -8px;color:var(--body)}
 #theme:hover,.social>*:not(.contact):hover,#links a:hover{color:var(--ink);background:var(--tile)}
 #theme:hover .icon{transform:rotate(24deg)}
+html[data-tide]::view-transition{pointer-events:none}
+html[data-tide]::view-transition-group(root),
+html[data-tide]::view-transition-old(root),
+html[data-tide]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-tide] :is(button,a,summary,.icon){transition:none}
 .hero{margin:63px 0 21px}
 .identity{gap:18px}
 .identity img{border-radius:50%;outline:1px solid var(--edge);outline-offset:3px;margin-left:4px}
