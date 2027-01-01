@@ -1,6 +1,6 @@
 ---
 title: Time Waits for no one
-date: "2027-01-01"
+date: "2026-12-20"
 weeklyIssue: 3
 description: 去上海的火车上看完了《穿越时空的少女》。记第一次实习、在上海学着生活，还有下班后的开源打野。
 cover: /images/weekly-003/cover.png
